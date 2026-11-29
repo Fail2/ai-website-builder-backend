@@ -2,6 +2,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.agents.manager import manager_planning_node
 from app.graph.nodes.approval import brand_guideline_approval_node
+from app.graph.nodes.content import content_node
 from app.graph.nodes.location import (
     location_clarification_node,
     location_extraction_node,
@@ -36,6 +37,7 @@ builder.add_node("brand_guideline", brand_guideline_node)
 builder.add_node("brand_guideline_approval", brand_guideline_approval_node)
 builder.add_node("wireframe", wireframe_node)
 builder.add_node("wireframe_approval", wireframe_approval_node)
+builder.add_node("content", content_node)
 
 builder.add_edge(START, "location_extraction")
 builder.add_conditional_edges(
@@ -68,9 +70,10 @@ builder.add_conditional_edges(
     route_wireframe_review,
     {
         "wireframe": "wireframe",
-        "end": END,
+        "content": "content",
     },
 )
+builder.add_edge("content", END)
 
 
 def compile_website_builder_graph(checkpointer):
