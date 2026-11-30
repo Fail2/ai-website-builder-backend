@@ -12,9 +12,11 @@ class SectionContent(BaseModel):
 
 
 class PageContent(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     page_slug: str = Field(pattern=SLUG)
+    seo_title: str = Field(min_length=1, max_length=120)
+    meta_description: str = Field(min_length=1, max_length=320)
     sections: list[SectionContent] = Field(min_length=1, max_length=4)
 
 
@@ -30,7 +32,8 @@ class ContentOutput(BaseModel):
             actual_ids = sorted(section.section_id for section in page.sections)
             if actual_ids != sorted(expected[page.page_slug]):
                 raise ValueError(
-                    f"Content for '{page.page_slug}' must include each requested section exactly once."
+                    f"Content for '{page.page_slug}' must include each requested "
+                    "section exactly once."
                 )
 
     def edit_scope(self, wireframe: WireframeOutput) -> dict[str, list[str]]:
@@ -40,7 +43,8 @@ class ContentOutput(BaseModel):
         }
         expected = {
             page.page_slug: [
-                section.section_id for section in page.sections
+                section.section_id
+                for section in page.sections
                 if section.section_id in selected[page.page_slug]
             ]
             for page in wireframe.pages
