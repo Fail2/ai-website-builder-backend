@@ -33,3 +33,10 @@ def research_validation_node(state: WebsiteBuilderState) -> dict:
     return {
         "current_stage": "research_completed",
     }
+
+
+def content_design_ready_node(state: WebsiteBuilderState) -> dict:
+    outputs = state.get("agent_outputs", {})
+    if "content" not in outputs or "design" not in outputs:
+        raise ValueError("Content and design are both required before finishing generation.")
+    return {"current_stage": "content_design_ready"}

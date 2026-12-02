@@ -10,6 +10,7 @@ class ProjectStatus(str, Enum):
     PLANNING_PAGES = "planning_pages"
     AWAITING_PAGE_CONFIRMATION = "awaiting_page_confirmation"
     GENERATING = "generating"
+    CONTENT_DESIGN_READY = "content_design_ready"
     AWAITING_PUBLISH_APPROVAL = "awaiting_publish_approval"
     DEPLOYING = "deploying"
     COMPLETED = "completed"
