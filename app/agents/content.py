@@ -1,7 +1,7 @@
 import json
 from typing import TypedDict
 
-from app.core.model import get_structurer_model
+from app.core.model import get_content_design_model
 from app.schemas.content import ContentOutput
 from app.schemas.wireframe import WireframeOutput
 
@@ -79,7 +79,7 @@ def execute_content(
         "existing_content": existing_content.model_dump() if existing_content else None,
         "requested_sections": scope,
     }
-    model = get_structurer_model().with_structured_output(
+    model = get_content_design_model().with_structured_output(
         ContentOutput, method="json_schema", strict=True
     )
     result = model.invoke(

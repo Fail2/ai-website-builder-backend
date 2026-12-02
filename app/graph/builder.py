@@ -3,6 +3,7 @@ from langgraph.graph import END, START, StateGraph
 from app.agents.manager import manager_planning_node
 from app.graph.nodes.approval import brand_guideline_approval_node
 from app.graph.nodes.content import content_node
+from app.graph.nodes.design import design_node
 from app.graph.nodes.location import (
     location_clarification_node,
     location_extraction_node,
@@ -14,7 +15,7 @@ from app.graph.nodes.research import (
     niche_analysis_node,
     seo_analysis_node,
 )
-from app.graph.nodes.validation import research_validation_node
+from app.graph.nodes.validation import content_design_ready_node, research_validation_node
 from app.graph.nodes.wireframe import wireframe_approval_node, wireframe_node
 from app.graph.routers.brand import route_brand_approval
 from app.graph.routers.location import route_location
@@ -38,6 +39,8 @@ builder.add_node("brand_guideline_approval", brand_guideline_approval_node)
 builder.add_node("wireframe", wireframe_node)
 builder.add_node("wireframe_approval", wireframe_approval_node)
 builder.add_node("content", content_node)
+builder.add_node("design", design_node)
+builder.add_node("content_design_ready", content_design_ready_node)
 
 builder.add_edge(START, "location_extraction")
 builder.add_conditional_edges(
@@ -71,9 +74,11 @@ builder.add_conditional_edges(
     {
         "wireframe": "wireframe",
         "content": "content",
+        "design": "design",
     },
 )
-builder.add_edge("content", END)
+builder.add_edge(["content", "design"], "content_design_ready")
+builder.add_edge("content_design_ready", END)
 
 
 def compile_website_builder_graph(checkpointer):

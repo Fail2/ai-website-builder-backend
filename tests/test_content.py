@@ -24,7 +24,7 @@ def wireframe():
 @pytest.fixture
 def model(monkeypatch):
     model = Mock()
-    monkeypatch.setattr(content, "get_structurer_model", lambda: model)
+    monkeypatch.setattr(content, "get_content_design_model", lambda: model)
     return model.with_structured_output.return_value
 
 
@@ -202,7 +202,7 @@ def test_model_failure_propagates(wireframe, model):
 
 @pytest.mark.parametrize(
     ("status", "destination"),
-    [("approved", "content"), ("revision_requested", "wireframe")],
+    [("approved", ["content", "design"]), ("revision_requested", "wireframe")],
 )
 def test_wireframe_review_routing(status, destination):
     assert route_wireframe_review({"wireframe_status": status}) == destination

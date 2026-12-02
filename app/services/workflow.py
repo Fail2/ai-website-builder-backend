@@ -44,6 +44,19 @@ async def _stream_graph(graph, project_id: UUID, input_value) -> None:
                 # Interrupts are published after the stream using the checkpoint,
                 # so they can be handled consistently across LangGraph versions.
                 continue
+
+            if node_name == "manager_planning":
+                await update_project_status(project_id, ProjectStatus.RESEARCHING)
+            elif node_name == "brand_guideline_approval" and update.get(
+                "brand_guideline_status"
+            ) == "approved":
+                await update_project_status(project_id, ProjectStatus.PLANNING_PAGES)
+            elif node_name == "wireframe_approval":
+                if update.get("wireframe_status") == "approved":
+                    await update_project_status(project_id, ProjectStatus.GENERATING)
+                elif update.get("wireframe_status") == "revision_requested":
+                    await update_project_status(project_id, ProjectStatus.PLANNING_PAGES)
+
             await event_hub.publish(
                 project_id,
                 {
@@ -75,8 +88,14 @@ async def _stream_graph(graph, project_id: UUID, input_value) -> None:
             )
         return
 
-    await update_project_status(project_id, ProjectStatus.PLANNING_PAGES)
-    await event_hub.publish(project_id, {"type": "completed"})
+    if snapshot.values.get("current_stage") != "content_design_ready":
+        raise RuntimeError("Workflow ended before content and design were ready.")
+
+    await update_project_status(project_id, ProjectStatus.CONTENT_DESIGN_READY)
+    await event_hub.publish(
+        project_id,
+        {"type": "completed", "status": ProjectStatus.CONTENT_DESIGN_READY.value},
+    )
 
 
 async def run_website_workflow(graph, project_id: UUID, initial_state: dict) -> None:

@@ -31,5 +31,4 @@ def content_node(state: WebsiteBuilderState) -> dict:
     )
     return {
         "agent_outputs": {"content": result.model_dump()},
-        "current_stage": "content_generated",
     }
